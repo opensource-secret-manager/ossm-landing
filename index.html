@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ossm — Open Source Secret Manager</title>
+  <meta name="description" content="프로젝트 속 비밀값을 [[MASKED-UUID]] 토큰으로 한 번에 치환하고 언제든 되돌리는 Rust CLI">
+  <meta property="og:title" content="ossm — Open Source Secret Manager">
+  <meta property="og:description" content="비밀값을 한 줄 명령으로 마스킹하고 되돌리세요. Rust · 단일 exe · MIT">
+  <meta property="og:image" content="assets/poster.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="logo" href="#">ossm</a>
+    <nav>
+      <a href="#demo">데모</a>
+      <a href="#usage">사용법</a>
+      <a href="#how">동작 방식</a>
+      <a class="gh" data-repo-link href="https://github.com/OWNER/ossm">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Open Source Secret Manager</p>
+      <h1>비밀값은 프로젝트 <em>밖</em>에,<br>코드에는 토큰만.</h1>
+      <p class="lead">
+        주민번호, API 키 같은 값을 <code class="red">921212-1234567</code> →
+        <code class="green">[[MASKED-UUID]]</code> 로 한 번에 치환하고, 한 줄로 되돌립니다.
+      </p>
+      <div class="install">
+        <span class="prompt">PS&gt;</span>
+        <code id="install-cmd">irm https://github.com/OWNER/ossm/releases/latest/download/install.ps1 | iex</code>
+        <button type="button" data-copy="install-cmd">복사</button>
+      </div>
+      <p class="sub">Windows · 단일 <code>ossm.exe</code> (약 2MB) · 런타임 불필요 ·
+        <a data-repo-link href="https://github.com/OWNER/ossm/releases">직접 다운로드</a></p>
+    </section>
+
+    <section id="demo" class="demo">
+      <video controls playsinline preload="metadata" poster="assets/poster.png">
+        <source src="assets/ossm-demo.mp4" type="video/mp4">
+      </video>
+      <p class="caption">실제 <code>ossm.exe</code>를 실행한 출력을 그대로 담은 영상입니다.</p>
+    </section>
+
+    <section id="usage">
+      <h2>다섯 개의 명령이 전부입니다</h2>
+      <div class="cmds">
+        <div class="cmd"><code>ossm init</code><p><code>C:\secrets\&lt;폴더명&gt;\secrets.ossm</code> 생성</p></div>
+        <div class="cmd"><code>ossm add "921212-1234567"</code><p>비밀값 등록, UUID 토큰 자동 생성</p></div>
+        <div class="cmd"><code>ossm mask -f ./</code><p>비밀값 → <code class="green">[[MASKED-…]]</code></p></div>
+        <div class="cmd"><code>ossm unmask -f ./</code><p>토큰 → 원래 값으로 복원</p></div>
+        <div class="cmd"><code>ossm list</code><p>등록 목록 (값은 앞 두 글자만)</p></div>
+        <div class="cmd"><code>ossm mask --dry-run</code><p>바뀔 파일만 미리 보기</p></div>
+      </div>
+      <pre class="file"><span class="dim"># C:\secrets\react-hello-project\secrets.ossm</span>
+<span class="red">921212-1234567</span>	<span class="green">[[MASKED-5effce1e-4ba2-4728-b989-827c4a708132]]</span>
+<span class="red">sk-live-a8f3k29dm1</span>	<span class="green">[[MASKED-985e3f72-aeb0-448e-bd11-958b298aa3b2]]</span></pre>
+    </section>
+
+    <section id="how">
+      <h2>빠르고, 안전하게</h2>
+      <div class="grid">
+        <article><h3>Aho-Corasick</h3><p>ripgrep과 같은 다중 패턴 알고리즘. 비밀값이 몇 개든 파일당 한 번만 읽고, 겹치면 가장 긴 값이 우선합니다.</p></article>
+        <article><h3>병렬 처리</h3><p>Rust + rayon으로 모든 코어를 사용합니다. 3,000개 파일 검색에 약 0.2초.</p></article>
+        <article><h3>되돌리기 · 재적용</h3><p><code>mask</code>와 <code>unmask</code>는 몇 번을 실행해도 결과가 같습니다. 토큰은 고정이라 다시 적용해도 동일합니다.</p></article>
+        <article><h3>파일을 깨뜨리지 않음</h3><p>임시 파일에 쓴 뒤 교체합니다. 바이너리, <code>.git</code>, <code>node_modules</code>, <code>.gitignore</code> 대상은 건너뜁니다.</p></article>
+      </div>
+      <p class="warn">⚠️ <code>secrets.ossm</code>은 평문입니다. 드라이브 루트의 <code>secrets</code> 폴더는 백업하되, 저장소에는 넣지 마세요.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>ossm · MIT License · <a data-repo-link href="https://github.com/OWNER/ossm">GitHub</a></p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('[data-copy]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const text = document.getElementById(btn.dataset.copy).textContent;
+        await navigator.clipboard.writeText(text);
+        btn.textContent = '복사됨';
+        setTimeout(() => (btn.textContent = '복사'), 1500);
+      });
+    });
+  </script>
+</body>
+</html>
