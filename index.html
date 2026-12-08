@@ -3,84 +3,184 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ossm — Open Source Secret Manager</title>
-  <meta name="description" content="프로젝트 속 비밀값을 [[MASKED-UUID]] 토큰으로 한 번에 치환하고 언제든 되돌리는 Rust CLI">
-  <meta property="og:title" content="ossm — Open Source Secret Manager">
-  <meta property="og:description" content="비밀값을 한 줄 명령으로 마스킹하고 되돌리세요. Rust · 단일 exe · MIT">
-  <meta property="og:image" content="assets/poster.png">
+  <title>OSSM — Share the context. Keep secrets out.</title>
+  <meta name="description" content="AI에게 코드를 보여주기 전에, 비밀값은 [[MASKED-UUID]] 토큰으로. VS Code 우클릭 한 번으로 등록·마스킹·복원하고, 고른 부분만 AI용으로 복사하세요.">
+  <meta property="og:title" content="OSSM — Share the context. Keep secrets out.">
+  <meta property="og:description" content="VS Code 확장 + Rust CLI. 비밀값을 마스킹하고 언제든 복원. Windows · macOS · Linux · Apache-2.0">
+  <meta property="og:image" content="assets/ossm-vscode-poster.png">
+  <link rel="icon" href="assets/icon.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="glow g1"></div><div class="glow g2"></div>
+
   <header class="nav">
-    <a class="logo" href="#">ossm</a>
+    <a class="logo" href="#"><img src="assets/icon.png" alt="" width="34" height="34"> OSSM</a>
     <nav>
       <a href="#demo">데모</a>
-      <a href="#usage">사용법</a>
-      <a href="#how">동작 방식</a>
-      <a class="gh" data-repo-link href="https://github.com/OWNER/ossm">GitHub</a>
+      <a href="#flow">사용 흐름</a>
+      <a href="#cli">CLI</a>
+      <a href="#install">설치</a>
+      <a class="gh" href="https://github.com/opensource-secret-manager">GitHub</a>
     </nav>
   </header>
 
   <main>
     <section class="hero">
-      <p class="eyebrow">Open Source Secret Manager</p>
-      <h1>비밀값은 프로젝트 <em>밖</em>에,<br>코드에는 토큰만.</h1>
+      <p class="eyebrow">Open Source Secret Manager · v0.2.1</p>
+      <h1>Share the context.<br><span class="grad">Keep secrets out.</span></h1>
       <p class="lead">
-        주민번호, API 키 같은 값을 <code class="red">921212-1234567</code> →
-        <code class="green">[[MASKED-UUID]]</code> 로 한 번에 치환하고, 한 줄로 되돌립니다.
+        AI에게 코드를 보여주기 전에, 비밀값은 <code class="red">ak_demo_7Fq2…</code> →
+        <code class="green">[[MASKED-UUID]]</code>.<br>
+        VS Code에서 <strong>선택 → 우클릭 → 마스킹 → 공유</strong>. 끝나면 한 번에 복원합니다.
       </p>
-      <div class="install">
-        <span class="prompt">PS&gt;</span>
-        <code id="install-cmd">irm https://github.com/OWNER/ossm/releases/latest/download/install.ps1 | iex</code>
-        <button type="button" data-copy="install-cmd">복사</button>
+      <div class="cta">
+        <a class="btn primary" href="https://marketplace.visualstudio.com/items?itemName=songkim.ossm">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M17 2 7.5 10.6 3.4 7.5 2 8.2v7.6l1.4.7 4.1-3.1L17 22l5-2.4V4.4zM4 14.2V9.8l2.2 2.2zm13 1.9-5-4.1 5-4.1z"/></svg>
+          VS Code에 설치
+        </a>
+        <a class="btn" href="#install">CLI 설치</a>
       </div>
-      <p class="sub">Windows · 단일 <code>ossm.exe</code> (약 2MB) · 런타임 불필요 ·
-        <a data-repo-link href="https://github.com/OWNER/ossm/releases">직접 다운로드</a></p>
+      <p class="sub"><code>ext install songkim.ossm</code> · CLI 내장, 별도 설치 불필요</p>
     </section>
 
     <section id="demo" class="demo">
-      <video controls playsinline preload="metadata" poster="assets/poster.png">
-        <source src="assets/ossm-demo.mp4" type="video/mp4">
-      </video>
-      <p class="caption">실제 <code>ossm.exe</code>를 실행한 출력을 그대로 담은 영상입니다.</p>
-    </section>
-
-    <section id="usage">
-      <h2>다섯 개의 명령이 전부입니다</h2>
-      <div class="cmds">
-        <div class="cmd"><code>ossm init</code><p><code>C:\secrets\&lt;폴더명&gt;\secrets.ossm</code> 생성</p></div>
-        <div class="cmd"><code>ossm add "921212-1234567"</code><p>비밀값 등록, UUID 토큰 자동 생성</p></div>
-        <div class="cmd"><code>ossm mask -f ./</code><p>비밀값 → <code class="green">[[MASKED-…]]</code></p></div>
-        <div class="cmd"><code>ossm unmask -f ./</code><p>토큰 → 원래 값으로 복원</p></div>
-        <div class="cmd"><code>ossm list</code><p>등록 목록 (값은 앞 두 글자만)</p></div>
-        <div class="cmd"><code>ossm mask --dry-run</code><p>바뀔 파일만 미리 보기</p></div>
+      <div class="video-frame">
+        <video controls playsinline preload="metadata" poster="assets/ossm-vscode-poster.png">
+          <source src="assets/ossm-vscode.mp4" type="video/mp4">
+        </video>
       </div>
-      <pre class="file"><span class="dim"># C:\secrets\react-hello-project\secrets.ossm</span>
-<span class="red">921212-1234567</span>	<span class="green">[[MASKED-5effce1e-4ba2-4728-b989-827c4a708132]]</span>
-<span class="red">sk-live-a8f3k29dm1</span>	<span class="green">[[MASKED-985e3f72-aeb0-448e-bd11-958b298aa3b2]]</span></pre>
+      <p class="caption">토큰, AI용 복사 결과, 폴더 마스킹 출력은 실제 OSSM 0.2.1 CLI와 확장 코드가 만든 값입니다.</p>
     </section>
 
-    <section id="how">
-      <h2>빠르고, 안전하게</h2>
+    <section id="flow">
+      <h2>AI와 나눌 것만, 정확하게</h2>
+      <p class="section-lead">모든 명령은 VS Code 편집기 우클릭 메뉴의 <b>OSSM</b> 그룹에 있습니다.</p>
+      <ol class="steps">
+        <li>
+          <span class="n">01</span>
+          <h3>등록</h3>
+          <p>API 키·비밀번호를 선택하고 <b>Add Selection as Secret</b>. 프로젝트 초기화는 자동입니다.</p>
+        </li>
+        <li>
+          <span class="n">02</span>
+          <h3>마스킹</h3>
+          <p><b>Mask Selection</b> — 선택 영역의 등록된 값만 <code class="green">[[MASKED-…]]</code>로. 저장 전까지 편집기 안의 변경이라 <kbd>Ctrl</kbd>+<kbd>Z</kbd>로 되돌릴 수 있습니다.</p>
+        </li>
+        <li>
+          <span class="n">03</span>
+          <h3>AI에 공유</h3>
+          <p><b>Copy for AI — Only Selection</b> — 고른 범위만 복사하고 나머지는 숨김 표시로 바꿉니다. 원본 문서는 그대로입니다.</p>
+        </li>
+        <li>
+          <span class="n">04</span>
+          <h3>복원</h3>
+          <p><b>Unmask Selection</b> 한 번이면 토큰이 원래 값으로 돌아옵니다.</p>
+        </li>
+        <li>
+          <span class="n">05</span>
+          <h3>폴더 전체</h3>
+          <p>탐색기에서 파일·폴더를 우클릭해 <b>Preview Masking</b>, <b>Mask File or Folder</b>, <b>Restore File or Folder</b>.</p>
+        </li>
+      </ol>
+
+      <div class="split">
+        <div class="panel">
+          <div class="panel-head">클립보드에 복사되는 내용 <span class="dim">· Copy for AI</span></div>
+<pre><span class="hidden-mark">[OSSM: unselected content hidden]</span>
+export async function charge(userId: string, amount: number) {
+  const client = new Client(API_KEY);
+  return client.pay({ userId, amount, currency: 'KRW' });
+}
+<span class="hidden-mark">[OSSM: unselected content hidden]</span></pre>
+        </div>
+        <div class="panel">
+          <div class="panel-head">비밀값 저장소 <span class="dim">· 프로젝트 밖, 로컬</span></div>
+<pre><span class="dim"># C:\secrets\shop-api\secrets.ossm</span>
+<span class="red">"ak_demo_7Fq2Lx9PzR4"</span>	<span class="green">[[MASKED-514baa54-…-2cfa529be51b]]</span>
+<span class="red">"Tr0ub4dor&amp;3"</span>	<span class="green">[[MASKED-bdad8ded-…-b298e57fa73f]]</span>
+<span class="red">"921212-1234567"</span>	<span class="green">[[MASKED-0016419f-…-d0670c97bc9f]]</span></pre>
+        </div>
+      </div>
+      <p class="warn">⚠️ <b>먼저 마스킹하세요.</b> Copy for AI는 복사할 범위만 정할 뿐, 선택 안의 비밀값을 자동으로 마스킹하지 않습니다. 또한 OSSM은 <b>등록한 값만</b> 마스킹하며 비밀값을 자동으로 탐지하지 않습니다.</p>
+    </section>
+
+    <section id="cli">
+      <h2>터미널이 편하다면, Rust CLI</h2>
+      <p class="section-lead">확장에 내장된 그 CLI입니다. 스크립트·CI·다른 편집기에서도 그대로 씁니다.</p>
+      <div class="cli-grid">
+        <div class="video-frame small">
+          <video controls playsinline preload="none" poster="assets/ossm-cli-poster.png">
+            <source src="assets/ossm-cli.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="cmds">
+          <div class="cmd"><code>ossm init</code><p>프로젝트 비밀값 저장소 생성</p></div>
+          <div class="cmd"><code>ossm add "921212-1234567"</code><p>비밀값 등록, UUID 토큰 자동 생성 (<code>--stdin</code> 지원)</p></div>
+          <div class="cmd"><code>ossm mask -f ./</code><p>파일·폴더의 비밀값 → 토큰</p></div>
+          <div class="cmd"><code>ossm unmask -f ./</code><p>토큰 → 원래 값</p></div>
+          <div class="cmd"><code>ossm mask --stdin</code><p>입력 텍스트만 변환해 출력, 파일은 그대로</p></div>
+          <div class="cmd"><code>ossm mask --dry-run</code><p>바뀔 파일만 미리 보기</p></div>
+        </div>
+      </div>
       <div class="grid">
         <article><h3>Aho-Corasick</h3><p>ripgrep과 같은 다중 패턴 알고리즘. 비밀값이 몇 개든 파일당 한 번만 읽고, 겹치면 가장 긴 값이 우선합니다.</p></article>
-        <article><h3>병렬 처리</h3><p>Rust + rayon으로 모든 코어를 사용합니다. 3,000개 파일 검색에 약 0.2초.</p></article>
-        <article><h3>되돌리기 · 재적용</h3><p><code>mask</code>와 <code>unmask</code>는 몇 번을 실행해도 결과가 같습니다. 토큰은 고정이라 다시 적용해도 동일합니다.</p></article>
-        <article><h3>파일을 깨뜨리지 않음</h3><p>임시 파일에 쓴 뒤 교체합니다. 바이너리, <code>.git</code>, <code>node_modules</code>, <code>.gitignore</code> 대상은 건너뜁니다.</p></article>
+        <article><h3>병렬 · 원자적 쓰기</h3><p>rayon으로 병렬 처리하고, 임시 파일에 쓴 뒤 교체해 중간에 끊겨도 파일이 깨지지 않습니다.</p></article>
+        <article><h3>되돌리기 · 재적용</h3><p><code>mask</code>와 <code>unmask</code>는 몇 번을 실행해도 결과가 같고, 토큰은 고정입니다.</p></article>
+        <article><h3>건너뛰기</h3><p><code>.gitignore</code> 대상, <code>.git</code>, <code>node_modules</code>, <code>target</code>, 바이너리 파일은 손대지 않습니다.</p></article>
       </div>
-      <p class="warn">⚠️ <code>secrets.ossm</code>은 평문입니다. 드라이브 루트의 <code>secrets</code> 폴더는 백업하되, 저장소에는 넣지 마세요.</p>
+    </section>
+
+    <section id="install">
+      <h2>설치</h2>
+      <div class="install-grid">
+        <div class="card">
+          <div class="tag blue">VS CODE</div>
+          <h3>OSSM — Secret Manager</h3>
+          <div class="codeline"><code id="c-ext">ext install songkim.ossm</code><button type="button" data-copy="c-ext">복사</button></div>
+          <p>플랫폼별 CLI 포함. 신뢰된 워크스페이스에서 동작합니다. Remote SSH·WSL에서는 원격 환경에 맞는 패키지가 설치됩니다.</p>
+          <a href="https://marketplace.visualstudio.com/items?itemName=songkim.ossm">Marketplace에서 보기 →</a>
+        </div>
+        <div class="card">
+          <div class="tag violet">CLI · WINDOWS</div>
+          <h3>PowerShell</h3>
+          <div class="codeline"><code id="c-win">irm https://github.com/opensource-secret-manager/ossm-core/releases/latest/download/install.ps1 | iex</code><button type="button" data-copy="c-win">복사</button></div>
+          <p>Windows x64. SHA256 검증 후 <code>%LOCALAPPDATA%\ossm\bin</code>에 설치하고 PATH에 추가합니다.</p>
+        </div>
+        <div class="card">
+          <div class="tag green">CLI · MACOS / LINUX</div>
+          <h3>sh</h3>
+          <div class="codeline"><code id="c-sh">curl -fsSL https://github.com/opensource-secret-manager/ossm-core/releases/latest/download/install.sh -o /tmp/ossm-install.sh &amp;&amp; sh /tmp/ossm-install.sh</code><button type="button" data-copy="c-sh">복사</button></div>
+          <p>macOS Apple Silicon·Intel, Linux x64 (glibc 2.35+). 기본 위치 <code>~/.local/bin</code>.</p>
+        </div>
+      </div>
+      <p class="sub center">특정 버전: <code>OSSM_VERSION=v0.2.1</code> · <a href="https://github.com/opensource-secret-manager/ossm-core/releases">모든 릴리스</a></p>
+    </section>
+
+    <section class="local">
+      <h2>로컬에서, 당신의 통제 아래</h2>
+      <ul>
+        <li>비밀값은 프로젝트 <b>밖</b> 로컬 저장소에 보관됩니다 — Windows <code>&lt;드라이브&gt;:\secrets</code>, macOS <code>~/Library/Application Support/ossm</code>, Linux <code>~/.local/share/ossm</code>.</li>
+        <li>저장소는 평문입니다. 백업하되 Git에는 넣지 마세요. macOS·Linux에서는 <code>0700</code>/<code>0600</code> 권한으로 만듭니다.</li>
+        <li>네트워크 전송 없음. 확장은 내장 CLI를 로컬에서 실행할 뿐입니다.</li>
+      </ul>
     </section>
   </main>
 
   <footer>
-    <p>ossm · MIT License · <a data-repo-link href="https://github.com/OWNER/ossm">GitHub</a></p>
+    <img src="assets/icon.png" alt="" width="28" height="28">
+    <p>
+      <a href="https://github.com/opensource-secret-manager/ossm-core">ossm-core</a> ·
+      <a href="https://github.com/opensource-secret-manager/ossm-vscode">ossm-vscode</a> ·
+      <a href="https://marketplace.visualstudio.com/items?itemName=songkim.ossm">Marketplace</a> ·
+      Apache License 2.0
+    </p>
   </footer>
 
   <script>
     document.querySelectorAll('[data-copy]').forEach(btn => {
       btn.addEventListener('click', async () => {
-        const text = document.getElementById(btn.dataset.copy).textContent;
-        await navigator.clipboard.writeText(text);
+        await navigator.clipboard.writeText(document.getElementById(btn.dataset.copy).textContent);
         btn.textContent = '복사됨';
         setTimeout(() => (btn.textContent = '복사'), 1500);
       });
